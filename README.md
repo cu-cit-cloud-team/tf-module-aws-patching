@@ -4,6 +4,9 @@ Simple scanning and patching for EC2 instances using AWS System Manager
 
 ## Change Log
 
+### 2024-11-07
+- Moved repository from https://github.com/CU-CommunityApps/tf-module-aws-patching to https://github.com/cu-cit-cloud-team/tf-module-aws-patching as part of Cornell Github Organization restructuring.
+
 ### 1.0.0
 - Add `base_name` variable to use in naming resources to avoid name clashes.
 - Create maintenance window resources only if the task they implement is enabled.
@@ -23,7 +26,7 @@ Simple scanning and patching for EC2 instances using AWS System Manager
 
 ```
 module "scanning_patching" {
-  source = "git@github.com:CU-CommunityApps/tf-module-aws-patching.git?ref=v0.1.0"
+  source = "git@github.com:cu-cit-cloud-team/tf-module-aws-patching.git?ref=v0.1.0"
 }
 ```
 
