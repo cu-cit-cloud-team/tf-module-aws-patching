@@ -18,7 +18,7 @@ resource "aws_ssm_maintenance_window" "patching" {
   duration = var.maintenance_window_duration
   cutoff   = var.maintenance_window_cutoff
   enabled  = var.patching_enabled
- 
+
   allow_unassociated_targets = true
 }
 
@@ -50,7 +50,7 @@ resource "aws_cloudwatch_query_definition" "patching_stderr" {
   name = "${var.base_name}-patching-stderr-errors"
 
   log_group_names = [
-     var.patching_log_group_name,
+    var.patching_log_group_name,
   ]
 
   query_string = <<-EOF
@@ -66,7 +66,7 @@ resource "aws_cloudwatch_query_definition" "patching_stdout" {
   name = "${var.base_name}-patching-stdout-errors"
 
   log_group_names = [
-     var.patching_log_group_name,
+    var.patching_log_group_name,
   ]
 
   query_string = <<-EOF
@@ -104,15 +104,25 @@ resource "aws_ssm_maintenance_window_task" "patching" {
       }
 
       parameter {
-        name   = "RebootOption"
+        name = "RebootOption"
         values = [
-            var.patching_allow_reboot ? "RebootIfNeeded" : "NoReboot"
+          var.patching_allow_reboot ? "RebootIfNeeded" : "NoReboot"
         ]
       }
 
       cloudwatch_config {
         cloudwatch_log_group_name = var.patching_log_group_name
         cloudwatch_output_enabled = true
+      }
+
+      dynamic "notification_config" {
+        for_each = var.patching_notification_config == null ? [] : [var.patching_notification_config]
+
+        content {
+          notification_arn    = notification_config.value.notification_arn
+          notification_events = notification_config.value.notification_events
+          notification_type   = notification_config.value.notification_type
+        }
       }
     }
   }
@@ -134,7 +144,7 @@ resource "aws_ssm_maintenance_window" "scanning" {
   duration = var.maintenance_window_duration
   cutoff   = var.maintenance_window_cutoff
   enabled  = var.scanning_enabled
- 
+
   allow_unassociated_targets = true
 }
 
@@ -166,7 +176,7 @@ resource "aws_cloudwatch_query_definition" "scanning_stderr" {
   name = "${var.base_name}-scanning-stderr-errors"
 
   log_group_names = [
-     var.scanning_log_group_name,
+    var.scanning_log_group_name,
   ]
 
   query_string = <<-EOF
@@ -182,7 +192,7 @@ resource "aws_cloudwatch_query_definition" "scanning_stdout" {
   name = "${var.base_name}-scanning-stdout-errors"
 
   log_group_names = [
-     var.scanning_log_group_name,
+    var.scanning_log_group_name,
   ]
 
   query_string = <<-EOF
@@ -227,6 +237,16 @@ resource "aws_ssm_maintenance_window_task" "scanning" {
       cloudwatch_config {
         cloudwatch_log_group_name = var.scanning_log_group_name
         cloudwatch_output_enabled = true
+      }
+
+      dynamic "notification_config" {
+        for_each = var.scanning_notification_config == null ? [] : [var.scanning_notification_config]
+
+        content {
+          notification_arn    = notification_config.value.notification_arn
+          notification_events = notification_config.value.notification_events
+          notification_type   = notification_config.value.notification_type
+        }
       }
     }
   }

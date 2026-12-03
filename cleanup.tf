@@ -14,7 +14,7 @@ resource "aws_ssm_maintenance_window" "cleanup" {
   duration = var.maintenance_window_duration
   cutoff   = var.maintenance_window_cutoff
   enabled  = var.cleanup_enabled
- 
+
   allow_unassociated_targets = true
 }
 
@@ -46,7 +46,7 @@ resource "aws_cloudwatch_query_definition" "cleanup_stderr" {
   name = "${var.base_name}-cleanup-stderr-errors"
 
   log_group_names = [
-     var.cleanup_log_group_name,
+    var.cleanup_log_group_name,
   ]
 
   query_string = <<-EOF
@@ -62,7 +62,7 @@ resource "aws_cloudwatch_query_definition" "cleanup_stdout" {
   name = "${var.base_name}-cleanup-stdout-errors"
 
   log_group_names = [
-     var.cleanup_log_group_name,
+    var.cleanup_log_group_name,
   ]
 
   query_string = <<-EOF
@@ -102,6 +102,16 @@ resource "aws_ssm_maintenance_window_task" "cleanup" {
       cloudwatch_config {
         cloudwatch_log_group_name = var.cleanup_log_group_name
         cloudwatch_output_enabled = true
+      }
+
+      dynamic "notification_config" {
+        for_each = var.cleanup_notification_config == null ? [] : [var.cleanup_notification_config]
+
+        content {
+          notification_arn    = notification_config.value.notification_arn
+          notification_events = notification_config.value.notification_events
+          notification_type   = notification_config.value.notification_type
+        }
       }
     }
   }
