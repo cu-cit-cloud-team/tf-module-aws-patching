@@ -46,6 +46,7 @@ Simple scanning and patching for EC2 instances using AWS System Manager
   - Creates one EventBridge rule and SNS target for a single maintenance window task. Inputs: `base_name`, `task_name`, `window_id`, `sns_topic_arn`, plus optional `notification_statuses` and `name_suffix`.
   - Outputs `rule_name` and `rule_arn`.
   - The root module uses it to implement `chatbot_notification_config`.
+- Update auto-release workflow to use specific commit hashes for actions instead of latest versions and to use `softprops/action-gh-release` instead of `marvinpinto/action-automatic-releases`
 
 ### 2024-11-07
 - Moved repository from https://github.com/CU-CommunityApps/tf-module-aws-patching to https://github.com/cu-cit-cloud-team/tf-module-aws-patching as part of Cornell Github Organization restructuring.
